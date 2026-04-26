@@ -1,0 +1,71 @@
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    int at[10], bt[10], tat[10], vt[10], wt[10];
+    int i, j, t, totalW = 0, totalT = 0, n;
+    char p[10][10], temp[10];
+
+    printf("ENTER THE NUMBER OF PROCESSES : ");
+    scanf("%d", &n);
+
+    for(i = 0; i < n; i++) {
+        printf("ENTER PROCESS NAME : ");
+        scanf("%s", p[i]);
+
+        printf("ENTER ARRIVAL TIME : ");
+        scanf("%d", &at[i]);
+
+        printf("ENTER BURST TIME : ");
+        scanf("%d", &bt[i]);
+    }
+
+    printf("\nPROCESS\tAT\tBT\n");
+    for(i = 0; i < n; i++)
+        printf("%s\t%d\t%d\n", p[i], at[i], bt[i]);
+
+    // 🔹 Sorting based on Arrival Time
+    for(i = 0; i < n - 1; i++) {
+        for(j = 0; j < n - i - 1; j++) {
+            if(at[j] > at[j + 1]) {
+                t = at[j];
+                at[j] = at[j + 1];
+                at[j + 1] = t;
+
+                t = bt[j];
+                bt[j] = bt[j + 1];
+                bt[j + 1] = t;
+
+                strcpy(temp, p[j]);
+                strcpy(p[j], p[j + 1]);
+                strcpy(p[j + 1], temp);
+            }
+        }
+    }
+
+    // 🔹 Calculations
+    for(i = 0; i < n; i++) {
+        if(i == 0)
+            vt[i] = at[i];
+        else
+            vt[i] = vt[i - 1] + bt[i - 1];
+
+        wt[i] = vt[i] - at[i];
+        if(wt[i] < 0) wt[i] = 0;
+
+        tat[i] = wt[i] + bt[i];
+
+        totalW += wt[i];
+        totalT += tat[i];
+    }
+
+    // 🔹 Output Table
+    printf("\nPROCESS\tAT\tBT\tWT\tTAT\n");
+    for(i = 0; i < n; i++)
+        printf("%s\t\t%d\t%d\t%d\t%d\n", p[i], at[i], bt[i], wt[i], tat[i]);
+
+    printf("\nAverage Waiting Time = %.2f", totalW / (float)n);
+    printf("\nAverage Turnaround Time = %.2f\n", totalT / (float)n);
+
+    return 0;
+}
